@@ -1,0 +1,12 @@
+cls,student,level,part,llm,prof,diff,note
+T1,E12,IV,RF,6.1,4.2,1.9,memorial_resubmitted
+T1,E7,II,RA,7.0,8.1,-1.1,
+T1,E12,IV,RA,3.4,2.4,1.0,memorial_resubmitted
+T1,E1,IV,RA,8.1,9.0,-0.9,
+T2,E9,II,RF,9.1,7.0,2.1,
+T2,E12,I,RF,8.5,7.0,1.5,
+T2,E2,III,RA,8.0,9.0,-1.0,
+T2,E14,II,RF,8.0,9.0,-1.0,
+T2,E6,I,RA,8.2,9.1,-0.9,
+T2,E14,II,RA,8.1,9.0,-0.9,
+T2,E10,IV,RA,8.9,8.1,0.8,

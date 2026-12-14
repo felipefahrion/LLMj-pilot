@@ -1,0 +1,34 @@
+== within 0.5: float vs rounded, with Wilson CI; Spearman bootstrap vs Fisher z (Bonett-Wright)
+T1 RA n=16 k_float=12 k_round=12 -> 75% [51%, 90%] | rho=0.77 FisherBW [0.39, 0.93] | exact zeros in |d|: 3
+T1 RF n=16 k_float=15 k_round=15 -> 94% [72%, 99%] | rho=0.98 FisherBW [0.92, 0.99] | exact zeros in |d|: 9
+T1 G1 n=16 k_float=15 k_round=15 -> 94% [72%, 99%] | rho=0.94 FisherBW [0.80, 0.98] | exact zeros in |d|: 0
+T2 RA n=14 k_float=8 k_round=8 -> 57% [33%, 79%] | rho=0.47 FisherBW [-0.11, 0.81] | exact zeros in |d|: 2
+T2 RF n=14 k_float=8 k_round=8 -> 57% [33%, 79%] | rho=0.26 FisherBW [-0.32, 0.70] | exact zeros in |d|: 0
+T2 G1 n=14 k_float=11 k_round=11 -> 79% [52%, 92%] | rho=0.31 FisherBW [-0.27, 0.73] | exact zeros in |d|: 0
+
+== spread of G1 per class (for the 'narrow band' sentence)
+T1 prof: min=3.75 max=9.80 sd=1.38 IQR=[8.23,9.02] in[8,9.5]=12/16
+T1 llm: min=5.42 max=9.85 sd=1.05 IQR=[7.99,9.13] in[8,9.5]=10/16
+   T1 prof without E12: sd=0.65 min=7.42
+T2 prof: min=7.38 max=9.50 sd=0.66 IQR=[8.11,8.97] in[8,9.5]=11/14
+T2 llm: min=8.03 max=9.62 sd=0.51 IQR=[8.41,8.97] in[8,9.5]=13/14
+
+== T1 sensitivity analyses with bootstrap CI (seed 2027, 10k)
+without E8,E12,E13 RF n=13: MAE=0.05 [0.02,0.10] bias=-0.02 [-0.08,0.03] rho=0.96 [0.81,1.00]
+without E8,E12,E13 G1 n=13: MAE=0.14 [0.08,0.20] bias=-0.06 [-0.15,0.03] rho=0.93 [0.68,1.00]
+without E12 only RF n=15: MAE=0.09 [0.03,0.16] bias=-0.03 [-0.11,0.05] rho=0.97 [0.86,1.00]
+without E12 only G1 n=15: MAE=0.15 [0.10,0.21] bias=-0.05 [-0.15,0.03] rho=0.93 [0.72,0.99]
+
+== T2 RF bias: fraction of bootstrap means <= 0
+0.0253 exact-zero share 0.0018
+T2 RF diffs: [-1.  -0.6 -0.2  0.1  0.2  0.3  0.3  0.4  0.5  0.5  0.6  0.6  1.5  2.1]
+
+== (5) why Wilson for proportions: percentile bootstrap vs Wilson for the k/n used in Sections 6-7 (seed 2027)
+3/32: bootstrap [0%, 22%]  Wilson [3%, 24%]
+4/28: bootstrap [4%, 29%]  Wilson [6%, 31%]
+15/16: bootstrap [81%, 100%]  Wilson [72%, 99%]
+11/14: bootstrap [57%, 100%]  Wilson [52%, 92%]
+
+== (6) baseline: a 'judge' that gives every student the same G1 (8.5), vs the LLM
+T1: constant 8.5 MAE=0.77 (rho undefined) | LLM MAE=0.25 rho=0.94
+T2: constant 8.5 MAE=0.53 (rho undefined) | LLM MAE=0.43 rho=0.31

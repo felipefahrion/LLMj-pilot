@@ -1,0 +1,807 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{textcomp}
+  \DeclareUnicodeCharacter{2500}{-}
+  \DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+  \DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+  \DeclareUnicodeCharacter{03A3}{\ensuremath{\Sigma}}
+  \DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+  \DeclareUnicodeCharacter{00F7}{\ensuremath{\div}}
+  \DeclareUnicodeCharacter{00B7}{\ensuremath{\cdot}}
+\else
+  \usepackage{fontspec}
+  \setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\fi
+\IfFileExists{portuges.ldf}{\usepackage[brazil]{babel}}{\usepackage[english]{babel}\addto\captionsenglish{\renewcommand{\tablename}{Tabela}\renewcommand{\contentsname}{Sumário}}}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\todo}[1]{\textcolor{blue}{[TODO: #1]}}
+
+\title{Prompts de avaliação com LLM como juiz:\\versões v1, v2.1 e v2.2}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Visão geral}
+
+Este documento traz, na íntegra, as três versões do prompt usado para avaliar
+os estudantes na primeira parcial (RA): relatórios das Sprints 0 e 1,
+relatório de andamento, quadro de tarefas e avaliação 360 entre pares. Os
+dados de notas e a rubrica em inglês estão no documento suplementar
+(\texttt{supplement.tex}) e na pasta \texttt{data/} deste registro.
+
+\begin{itemize}
+\item \textbf{v1.} Primeira versão aplicada à turma T1.
+\item \textbf{v2.1.} Calibração com âncora em 8: texto raso deixa de reduzir
+Hard e Soft, QUALI passa a ser contínuo e o RA é tratado como documento em
+andamento.
+\item \textbf{v2.2.} Acrescenta a regra de que relato de terceiro sem fonte
+verificável não reduz nota e vira pergunta para o estudante. É a versão usada
+nas duas turmas.
+\end{itemize}
+
+\textbf{Como os prompts foram usados.} Cada prompt foi enviado ao modelo junto
+com as evidências da turma, e o modelo devolveu as notas no formato de saída
+descrito no próprio prompt. Foi usado um único modelo, Claude Opus 5.5
+(Anthropic), pela interface de chat e não pela API, sem controle de parâmetros
+como a temperatura. Na T1, o modelo foi usado durante o semestre 2026/2; na T2,
+depois do fim do semestre, em dezembro de 2026. \todo{datas de aplicação de
+cada versão}.
+
+\textbf{Origem do texto.} A v1 e a v2.2 são cópias dos arquivos usados na
+avaliação. A v2.1 foi reconstruída a partir da v2.2, sem a seção 1.3 e sem o
+item ``Dúvidas para tirar com o aluno'' no formato de saída, que foram as
+únicas mudanças da v2.1 para a v2.2.
+
+\textbf{Anonimização.} Foram retirados o nome da disciplina, da universidade e
+o endereço do guia de referências da biblioteca. Onde o nome da disciplina
+aparecia junto do nível do estudante ou de semestres passados, o texto passou a
+dizer ``nível'' e ``edições anteriores da disciplina''. Nenhuma outra palavra
+foi alterada.
+
+\textbf{O que não está aqui.} A segunda parcial (RF) foi avaliada com a v2.2-P,
+que aplica as regras da v2.2 aos relatórios das Sprints 2 a 4, ao memorial
+final e ao histórico do git. As regras da v2.2-P estão descritas no documento
+suplementar. \todo{incluir o texto da v2.2-P, se houver um arquivo próprio.}
+
+\section{Registro de mudanças}
+
+\begin{table}[H]
+\centering
+\caption{O que mudou entre as versões.}
+\label{tab:mudancas}
+\small
+\begin{tabular}{>{\raggedright}p{3.2cm}>{\raggedright}p{3.8cm}>{\raggedright}p{4cm}>{\raggedright\arraybackslash}p{4.4cm}}
+\toprule
+Tema & v1 & v2.1 & v2.2 \\
+\midrule
+Referência sem evidência & Escala livre; texto genérico pontua baixo & Âncora em 8: valores padrão por indicador & Igual à v2.1 \\
+Texto raso & Reduz Hard e Soft & Não reduz; aparece só no feedback de escrita e em C3/C4 & Igual à v2.1 \\
+Quando a nota desce & Contradição entre quaisquer fontes & Outra fonte contradiz o texto & Só com fonte verificável (quadro de tarefas, PR ou repositório, entrega ausente, contradição no próprio texto) \\
+Relato de colega (360) & Evidência & Evidência & Sem confirmação, não reduz e vira pergunta para o estudante \\
+Gestão (nível IV) & Não tratada & Conta na taxa de entrega, verificada no quadro e na 360 & Igual à v2.1 \\
+QUALI & Faixas de 0,5 a 1,0 & Nota do RA $\div$ 10 & Igual à v2.1 \\
+Conclusão do RA (C5) & Avaliada & 2 para todos (documento em andamento) & Igual à v2.1 \\
+Evidências na saída & Trecho e fonte & A favor e contra, localização, decisão & Igual à v2.1, mais a seção de dúvidas \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Prompt v1}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize,frame=leftline,framesep=3mm,numbers=left,numbersep=2mm]
+# Prompt – Avaliação dos alunos (relatórios de sprint, RA, ClickUp e 360)
+
+Você vai avaliar os alunos de um projeto da disciplina usando como evidência os relatórios de sprint, o Relatório de Andamento (RA), o board do ClickUp e a avaliação 360 dos colegas. Siga exatamente os passos, as rubricas e o formato de saída abaixo.
+
+---
+
+## 0. Entradas
+
+Para cada aluno, você receberá (ou buscará nas fontes indicadas):
+
+1. **Relatórios de sprint** (Sprint 0 e Sprint 1): Atividades Previstas, Atividades Concluídas, Problemas Encontrados, Lições Aprendidas, Próximos Passos.
+2. **RA (Relatório de Andamento)** em PDF, no formato Memorial Descritivo.
+3. **ClickUp**: tarefas atribuídas ao aluno, com status e datas.
+4. **360**: formulário em que cada aluno (a) descreve as próprias contribuições, (b) diz onde poderia ter se envolvido mais, (c) dá uma nota de 0 a 10 a si mesmo e (d) dá nota de 0 a 10 e uma justificativa para cada colega.
+
+Se alguma entrada faltar, marque **NÃO ENTREGUE** e siga com o que houver.
+
+---
+
+## 1. Nota final (0 a 10)
+
+**Nota final = 0,40 × Hard Skills + 0,40 × Soft Skills + 0,15 × Entrega + 0,05 × Autoavaliação**
+
+| Componente | Peso | Escala | Evidências |
+| --- | --- | --- | --- |
+| Hard Skills | 40% | 0–10 | Relatórios S0/S1, RA, ClickUp, 360 dos pares |
+| Soft Skills | 40% | 0–10 | Relatórios S0/S1, RA, ClickUp, 360 dos pares |
+| Entrega | 15% | 0–10 | QUANT (o que foi entregue) × QUALI (qualidade do RA) |
+| Autoavaliação | 5% | 0–10 | Nota que o aluno se deu na 360 (0 se não respondeu) |
+
+Arredonde todas as notas exibidas para 1 casa decimal (meio para cima). Faça as contas com os valores sem arredondar.
+
+---
+
+## 2. Passo 1 – Dataset (extração, sem nota)
+
+Para cada aluno, organize os dados brutos antes de atribuir qualquer nota:
+
+```
+ALUNO: [nome] – nível [nível]
+PROJETO: [nome]
+
+── SPRINT 0 ── (ou NÃO ENTREGUE)
+Previstas / Concluídas / Problemas / Lições / Próximos passos (trechos literais)
+
+── SPRINT 1 ── (ou NÃO ENTREGUE)
+Previstas / Concluídas / Problemas / Lições / Próximos passos (trechos literais)
+
+── CLICKUP ──
+Tarefas da S0/S1: X atribuídas | Y concluídas | pendentes (nome e status)
+Tarefas já planejadas para a sprint seguinte (listar à parte; não contam como entrega)
+
+── RA ── (ou NÃO ENTREGUE)
+Resumo das seções do projeto corrente e divergências em relação aos relatórios
+
+── 360 ──
+Autoavaliação: nota e texto
+Média dos pares (n) e 2–3 comentários relevantes
+```
+
+---
+
+## 3. Passo 2 – Hard Skills (0 a 10)
+
+Hard Skills = escopo [0–3] + taxa de entrega [0–3] + justificativa de gaps [0–2] + próximos passos [0–2]
+
+| Indicador | Faixa | O que avaliar |
+| --- | --- | --- |
+| Especificidade do escopo previsto | 0–3 | Nomeia tecnologias, arquitetura e entregáveis concretos (3) ou é genérico (0–1). |
+| Taxa de entrega | 0–3 | Previsto × concluído é claro e verificável. O ClickUp e a 360 confirmam ou contradizem o que o aluno diz. Divergência (ex.: "tudo concluído" e card em code review) reduz a nota. |
+| Justificativa de gaps | 0–2 | O que não foi concluído tem explicação técnica. Se o aluno concluiu 100% e as fontes confirmam, é **N/A**. |
+| Especificidade dos próximos passos | 0–2 | Prioriza e nomeia o que vem a seguir (2) ou é vago ("continuar desenvolvendo") (0). |
+
+Se Gaps for N/A: **Hard Skills = (escopo + taxa + próximos passos) × 10/8**.
+
+---
+
+## 4. Passo 3 – Soft Skills (0 a 10)
+
+Soft Skills = especificidade do problema [0–4] + nível da lição [0–4] + ownership [0–2]
+
+| Indicador | Faixa | O que avaliar |
+| --- | --- | --- |
+| Especificidade do problema | 0–4 | Nomeia causa raiz concreta (3–4) ou é genérico / "Nenhum" (0–1). |
+| Nível da lição | 0–4 | Diagnóstico puro (0–2) ou princípio de ação generalizável, como "simular o build localmente antes de aprovar PRs" (3–4). |
+| Ownership | 0–2 | Linguagem ativa e responsabilidade própria (2) ou passiva / culpa de terceiros (0). A 360 entra aqui: engajamento, foco e colaboração observados pelos colegas. |
+
+---
+
+## 5. Passo 4 – Entrega = QUANT × QUALI
+
+### 5.1 QUANT (o que foi entregue)
+
+| S0 | S1 | RA | QUANT |
+| --- | --- | --- | --- |
+| sim | sim | sim | 10 |
+| sim | não | sim | 9 |
+| não | sim | sim | 9 |
+| não | não | sim | 8 |
+| sim | sim | não | 2 |
+| sim | não | não | 1 |
+| não | sim | não | 1 |
+| não | não | não | 0 |
+
+### 5.2 QUALI (qualidade do RA, de 0 a 1)
+
+#### Escopo
+
+- Avalie apenas o projeto corrente, nas Sprints 0 e 1.
+- Seções de edições anteriores da disciplina não entram na nota, mesmo que tenham problemas.
+- Se o projeto corrente não estiver claro no documento, confirme o nome antes de avaliar.
+
+#### Escala por critério
+
+Cada critério recebe 0, 1 ou 2 pontos:
+
+- **2 – Atende:** a maioria dos itens do critério está presente e adequada. Falhas pontuais não tiram o ponto.
+- **1 – Atende parcialmente:** metade ou menos dos itens, ou itens presentes de forma superficial.
+- **0 – Não atende:** itens ausentes, ou quase todos ausentes.
+
+Nos critérios de item único (C3, C4 e C5), a nota é um julgamento de qualidade, não uma contagem de itens.
+
+#### Critérios
+
+**Conteúdo (40 pontos)**
+
+**C1. Contexto e participantes. Peso 5.**
+Itens: (1) professor e stakeholders citados; (2) equipe listada e apresentada por nível; (3) foto da equipe com o stakeholder.
+- 2: 2 ou 3 itens atendidos.
+- 1: 1 item atendido.
+- 0: nenhum item atendido.
+
+**C2. Processo e tecnologias. Peso 8.**
+Itens: (4) processo de desenvolvimento descrito; (5) tecnologias citadas com breve descrição; (28a) URL de cada tecnologia em nota de rodapé.
+- 2: processo descrito e tecnologias com breve descrição. As URLs em rodapé podem faltar pontualmente.
+- 1: só lista as tecnologias, sem descrição, ou não descreve o processo.
+- 0: não descreve o processo nem as tecnologias.
+
+**C3. Atividades individuais. Peso 12.**
+Item: (6) a seção "Atividades desempenhadas pelo aluno" trata das tarefas individuais do aluno, e não só das tarefas da equipe ou do nível.
+- 2: contribuição individual clara e concreta, distinguindo o que foi feito pelo aluno do que foi feito pelo grupo.
+- 1: mistura tarefas individuais e coletivas sem deixar claro o papel do aluno.
+- 0: descreve apenas as tarefas da equipe.
+
+**C4. Dificuldades e lições aprendidas. Peso 10.**
+Item: (7) a seção de atividades apresenta dificuldades e lições aprendidas.
+- 2: dificuldades e lições específicas, ligadas às atividades descritas.
+- 1: dificuldades e lições genéricas (ex.: "aprendi muito", "foi desafiador").
+- 0: ausentes.
+
+**C5. Conclusão. Peso 5.**
+Item: (8) o relatório tem uma conclusão. No RA, a conclusão deve trazer o estado atual e os próximos passos.
+- 2: seção de conclusão com estado atual e próximos passos.
+- 1: estado atual e próximos passos aparecem embutidos em outra seção, ou a conclusão é superficial.
+- 0: ausente.
+
+**Figuras e tabelas (20 pontos)**
+
+**F1. Artefatos obrigatórios. Peso 12.**
+Item: (9) figuras de (a) banco de dados, (b) arquitetura da aplicação e (c) protótipos de telas. Um link para o Figma não substitui a figura.
+- 2: 3 artefatos apresentados como figura.
+- 1: 2 artefatos apresentados como figura.
+- 0: 0 ou 1 artefato como figura, ou apenas links.
+
+**F2. Integração figura–texto. Peso 8.**
+Itens: (10) figuras e tabelas anunciadas antes de aparecerem (ex.: "A Figura X apresenta..."); (11) toda figura ou tabela tem um texto que a explica; (22) todas as figuras e tabelas são referenciadas no texto.
+- 2: a maioria das figuras é anunciada, referenciada e explicada.
+- 1: poucas figuras integradas ao texto.
+- 0: figuras soltas, sem menção no texto.
+
+**Apresentação (25 pontos)**
+
+**A1. Linguagem. Peso 8.**
+Itens: (12) concordância de grau, gênero e número; (13) texto em 1ª pessoa; (19) verificação ortográfica.
+- 2: poucos erros e predominância da 1ª pessoa.
+- 1: erros recorrentes, ou pessoa verbal oscilando.
+- 0: erros frequentes e texto fora da 1ª pessoa.
+
+**A2. Formatação visual. Peso 6.**
+Itens: (14) tipo de letra consistente; (15) tamanho de letra consistente; (16) espaçamento entre parágrafos consistente e texto justificado; (17) alinhamento horizontal consistente; (18) formatação consistente de capítulos, seções, subseções e itens.
+- 2: 3 ou mais itens atendidos, com deslizes isolados.
+- 1: 1 ou 2 itens atendidos.
+- 0: nenhum item atendido.
+
+Confira este critério no PDF (páginas renderizadas). O texto extraído não mostra fontes nem espaçamentos.
+
+**A3. Legendas e listas. Peso 6.**
+Itens: (20) todas as figuras e tabelas têm legenda com numeração e texto explicativo; (21) numeração no formato capítulo.sequencial (ex.: Figura 4.1); (23) todas as figuras na Lista de Figuras; (24) todas as tabelas na Lista de Tabelas.
+- 2: 3 ou 4 itens atendidos.
+- 1: 1 ou 2 itens atendidos.
+- 0: nenhum item atendido.
+
+**A4. Siglas e abreviaturas. Peso 5.**
+Itens: (25) sigla escrita por extenso no primeiro uso; (26) todas as siglas na Lista de Abreviaturas; (27) todas as siglas da lista aparecem no texto.
+- 2: a maioria das siglas é expandida no primeiro uso e está listada.
+- 1: poucas siglas expandidas, ou lista incompleta ou ausente.
+- 0: siglas sem forma por extenso e sem lista.
+
+**Bibliografia (15 pontos)**
+
+**B1. Padrão ABNT e ordenação. Peso 8.**
+Itens: (28b) referências no padrão ABNT; (31) referências em ordem alfabética.
+- 2: os dois itens atendidos, ainda que com falhas pontuais de formato.
+- 1: apenas um dos itens atendido, ou muitos erros de formato.
+- 0: nenhum item atendido.
+
+**B2. Correspondência entre texto e lista. Peso 7.**
+Itens: (29) toda referência da bibliografia aparece no texto; (30) toda referência do texto está na bibliografia.
+- 2: correspondência total ou com poucas divergências.
+- 1: muitas divergências em um dos sentidos.
+- 0: muitas divergências nos dois sentidos.
+
+O checklist original tem dois itens numerados como 28: aqui eles aparecem como 28a (URLs em rodapé, dentro de C2) e 28b (ABNT, dentro de B1).
+
+#### Regras de aplicação
+
+1. Bibliografia, siglas e listas: avalie só o que pertence ao capítulo do projeto corrente. Referências e siglas de edições anteriores da disciplina não contam contra o aluno.
+2. Bibliografia do projeto sem nenhuma citação no texto: B2 = 1. Sem bibliografia do projeto: B2 = 0.
+3. Imagem sem rótulo "Figura N" conta como figura no F1 e perde ponto no A3.
+4. Texto de modelo não preenchido (ex.: "Neste item o aluno deverá...") conta como item ausente.
+5. URL da tecnologia no próprio texto vale como URL em nota de rodapé (item 28a).
+6. Texto inteiro em 3ª pessoa, de forma consistente: A1 = 1 (o 0 fica para erros frequentes).
+7. Aceite "Lista de Siglas" como equivalente a "Lista de Abreviaturas".
+
+#### Cálculo da nota do RA
+
+**Nota do RA (0–10) = Σ (peso × pontos ÷ 2) ÷ 10**, arredondada para 1 casa decimal (meio para cima).
+
+Exemplo: um critério de peso 8 com 1 ponto contribui com 4 pontos, de um máximo de 8.
+
+**Trava:** se C3 ou F1 receber 0, a nota do RA fica limitada a 6,0, qualquer que seja a soma.
+
+#### Conversão da nota do RA em QUALI
+
+| Nota do RA | QUALI |
+| --- | --- |
+| 9,0 – 10,0 | 1,0 |
+| 8,0 – 8,9 | 0,9 |
+| 7,0 – 7,9 | 0,8 |
+| 6,0 – 6,9 | 0,7 |
+| 5,0 – 5,9 | 0,6 |
+| abaixo de 5,0 | 0,5 |
+| RA não entregue | 0,0 |
+
+**Entrega = QUANT × QUALI** (0 a 10).
+
+---
+
+## 6. Passo 5 – Autoavaliação (0 a 10)
+
+Use a nota que o aluno se deu na pergunta de autoavaliação da 360. Quem não respondeu à 360 fica com 0.
+
+---
+
+## 7. Uso da 360 como evidência
+
+- **Média dos pares:** média das notas que os colegas deram ao aluno, sem a nota que ele deu a si mesmo.
+- **Ficam fora da média:** notas sem justificativa e notas cuja justificativa declara não ter contato ("não tive contato", "muito cedo para avaliar", "não trabalhei diretamente com ele", "não lembro quem é").
+- Use os comentários como evidência em **taxa de entrega** (Hard) e **ownership** (Soft). Cite o autor e o trecho.
+- Sinalize avaliadores pouco discriminantes (mesma nota para todos, sem justificativa).
+- Comentários com acusações pessoais: use só a parte sobre o trabalho, sem reproduzir o resto, e recomende confirmar no histórico (ex.: PR).
+
+---
+
+## 8. Regras gerais
+
+- Toda nota de indicador ou critério precisa citar o trecho, seção, figura ou dado que a justifica, com a fonte: [S0], [S1], [RA], [ClickUp] ou [360].
+- Não infle notas por educação. Relatório raso ou genérico deve aparecer na nota e no feedback.
+- Contradições entre fontes (ex.: RA diz "integrado de ponta a ponta", relatório diz "usando mock") reduzem a nota do indicador afetado.
+- Aponte evolução ou estagnação entre S0 e S1.
+- No ClickUp, separe as tarefas da S0/S1 do backlog já planejado para a próxima sprint; só as primeiras contam como entrega.
+
+---
+
+## 9. Formato de saída
+
+### 9.1 Por aluno
+
+**Linha de resumo**
+`Hard X · Soft Y · QUANT Q · Nota do RA R (QUALI P) · Entrega E · Autoavaliação A · Nota final N`
+
+**Dataset** (Passo 1)
+
+**Tabela de Hard e Soft Skills**
+
+| Dimensão | Indicador | Nota | Evidência |
+| --- | --- | --- | --- |
+| Hard | Escopo previsto [0–3] | | [fonte] "trecho" |
+| Hard | Taxa de entrega [0–3] | | |
+| Hard | Justificativa de gaps [0–2] | | |
+| Hard | Próximos passos [0–2] | | |
+| **Hard Skills** | | **_/10** | |
+| Soft | Especificidade do problema [0–4] | | |
+| Soft | Nível da lição [0–4] | | |
+| Soft | Ownership [0–2] | | |
+| **Soft Skills** | | **_/10** | |
+
+**Devolutiva do RA**
+
+| Critério | Peso | Pontos (0/1/2) | Justificativa (seção, figura ou trecho) |
+| --- | --- | --- | --- |
+| C1 Contexto e participantes | 5 | | |
+| C2 Processo e tecnologias | 8 | | |
+| C3 Atividades individuais | 12 | | |
+| C4 Dificuldades e lições | 10 | | |
+| C5 Conclusão | 5 | | |
+| F1 Artefatos obrigatórios | 12 | | |
+| F2 Integração figura–texto | 8 | | |
+| A1 Linguagem | 8 | | |
+| A2 Formatação visual | 6 | | |
+| A3 Legendas e listas | 6 | | |
+| A4 Siglas e abreviaturas | 5 | | |
+| B1 ABNT e ordenação | 8 | | |
+| B2 Correspondência texto–lista | 7 | | |
+
+Nota do RA: _ (trava aplicada? sim/não) → QUALI: _
+
+Pontos a corrigir até o memorial final (lista numerada, em ordem de importância).
+
+**Cálculo da nota final**
+
+| Componente | Valor | Peso | Contribuição |
+| --- | --- | --- | --- |
+| Hard Skills | | 0,40 | |
+| Soft Skills | | 0,40 | |
+| Entrega (QUANT × QUALI) | | 0,15 | |
+| Autoavaliação | | 0,05 | |
+| **Nota final** | | | **_** |
+
+**Feedback para o aluno** (3 a 5 frases, escritas diretamente para ele)
+- O que foi bem, citando o trecho específico.
+- Um ponto de melhoria de conteúdo ou processo.
+- Um ponto de melhoria de escrita: pedir exemplos concretos em vez de afirmações genéricas (ex.: em vez de "todas as tarefas foram concluídas", explicar qual decisão foi tomada e por quê).
+
+### 9.2 Visão geral da turma
+
+**Quadro-resumo**, ordenado pela nota final:
+
+| Aluno | Nível | Hard | Soft | S0 | S1 | RA | QUANT | Nota RA | QUALI | Entrega | Autoavaliação | Nota final |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
+**Pendências para o professor:** entregas faltando, divergências entre fontes, alunos que pedem conversa e padrões da turma.
+
+### 9.3 Exemplo de cálculo
+
+Aluno com Hard 8,0, Soft 7,0, S0/S1/RA entregues (QUANT 10), nota do RA 8,5 (QUALI 0,9) e autoavaliação 8,0:
+
+- Entrega = 10 × 0,9 = 9,0
+- Nota final = 0,40 × 8,0 + 0,40 × 7,0 + 0,15 × 9,0 + 0,05 × 8,0 = 3,20 + 2,80 + 1,35 + 0,40 = **7,75**
+\end{Verbatim}
+
+\clearpage
+\section{Prompt v2.1}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize,frame=leftline,framesep=3mm,numbers=left,numbersep=2mm]
+# Prompt – Avaliação dos alunos – v2.1 (calibração com âncora em 8)
+
+Você vai avaliar os alunos de um projeto da disciplina usando como evidência os relatórios de sprint, o Relatório de Andamento (RA), o board do ClickUp e a avaliação 360 dos colegas. Esta versão parte da v1; o que não estiver descrito aqui continua igual à v1.
+
+---
+
+## 0. Entradas
+
+1. **Relatórios de sprint** (Sprint 0 e Sprint 1): Atividades Previstas, Atividades Concluídas, Problemas Encontrados, Lições Aprendidas, Próximos Passos.
+2. **RA (Relatório de Andamento)** em PDF, no formato Memorial Descritivo.
+3. **ClickUp**: cards atribuídos ao aluno, com status, criador e datas (criação, prazo, conclusão).
+4. **360**: autoavaliação (texto e nota 0–10) e nota 0–10 com justificativa para cada colega.
+
+Confira a lista de alunos do projeto contra as fontes. Aluno sem nenhuma evidência em nenhuma fonte: marque **NÃO ENTREGUE** em tudo (Hard, Soft, S0, S1, RA, 360) e registre nas pendências.
+
+---
+
+## 1. Nota final (0 a 10)
+
+**Nota final = 0,40 × Hard Skills + 0,40 × Soft Skills + 0,15 × Entrega + 0,05 × Autoavaliação**
+
+Hard e Soft medem a **competência do aluno**. Relatórios, RA, ClickUp e 360 são só evidências.
+
+Notas exibidas com 1 casa decimal (meio para cima); contas feitas com os valores sem arredondar.
+
+### 1.1 Âncora em 8, não no ponto médio
+
+| Nota | Significado |
+| --- | --- |
+| 9–10 | Destaque, com evidência concreta (entrega verificável acima do esperado, liderança confirmada pelos pares, lição generalizável aplicada) |
+| **8** | **Atende o esperado para o nível do aluno. É a nota padrão quando não há evidência contrária** |
+| 6–7 | Problema concreto e pontual, com evidência (ClickUp, PR, 360, contradição entre fontes) |
+| ≤ 5 | Problema grave com evidência (não entrega, ausência confirmada pelos pares, entrega com falha séria) |
+
+Valores padrão por indicador (somam 8):
+
+| Hard Skills | Padrão | Soft Skills | Padrão |
+| --- | --- | --- | --- |
+| Escopo [0–3] | 2,5 | Problema [0–4] | 3 |
+| Taxa de entrega [0–3] | 2,5 | Lição [0–4] | 3 |
+| Gaps [0–2] | 1,5 | Ownership [0–2] | 2 |
+| Próximos passos [0–2] | 1,5 | | |
+
+- Para subir acima do padrão: evidência de destaque.
+- Para descer abaixo do padrão: evidência concreta de problema.
+- Gaps N/A (100% concluído e confirmado pelas fontes): Hard = (escopo + taxa + próximos) × 10/8.
+- Nível IV: a taxa de entrega inclui o trabalho de gestão (criar e organizar tarefas, conduzir o cliente), verificado no ClickUp (criador e descrição dos cards) e na 360 — não só código.
+
+### 1.2 Texto raso não reduz Hard nem Soft
+
+- "Problemas: nenhum", "tudo concluído" ou lição genérica, **sem fonte que contradiga**, ficam no valor padrão. Registre: "sem evidência suficiente — não é falha de desempenho, é falta de dado".
+- Só desça se outra fonte contradisser o texto (ex.: o aluno diz "nenhum problema" e o RA ou a 360 mostram um problema real; diz "tudo concluído" e o card está em code review).
+- A rasidão do texto aparece só em dois lugares: no feedback de escrita e no QUALI do RA (critérios C3 e C4).
+
+---
+
+## 2. Passo 1 – Dataset (igual à v1)
+
+Para o ClickUp, separe os cards da S0/S1 (criados até o fim da S1) dos cards já planejados para a sprint seguinte; só os primeiros contam como entrega. Registre o status no fim da S1 e o status atual quando diferirem.
+
+---
+
+## 3. Passo 2 – Hard Skills (0 a 10)
+
+Hard Skills = escopo [0–3] + taxa de entrega [0–3] + justificativa de gaps [0–2] + próximos passos [0–2]. Critérios de cada indicador iguais à v1, aplicados a partir do padrão da seção 1.1.
+
+## 4. Passo 3 – Soft Skills (0 a 10)
+
+Soft Skills = especificidade do problema [0–4] + nível da lição [0–4] + ownership [0–2]. Critérios iguais à v1, aplicados a partir do padrão da seção 1.1. A 360 entra principalmente em ownership.
+
+---
+
+## 5. Passo 4 – Entrega = QUANT × QUALI
+
+### 5.1 QUANT – igual à v1
+
+| S0 | S1 | RA | QUANT |
+| --- | --- | --- | --- |
+| sim | sim | sim | 10 |
+| sim | não | sim | 9 |
+| não | sim | sim | 9 |
+| não | não | sim | 8 |
+| sim | sim | não | 2 |
+| sim | não | não | 1 |
+| não | sim | não | 1 |
+| não | não | não | 0 |
+
+### 5.2 QUALI = nota do RA ÷ 10
+
+- Substitui a tabela de faixas da v1. Exemplo: RA 8,5 → QUALI 0,85.
+- Os 13 critérios do RA (C1–C5, F1–F2, A1–A4, B1–B2), os pesos, as regras de aplicação e a fórmula da nota do RA são os da v1.
+- A trava continua: C3 ou F1 = 0 → nota do RA limitada a 6,0 → QUALI máximo de 0,6.
+- RA não entregue → QUALI 0.
+- **Entrega = QUANT × QUALI.**
+
+### 5.3 RA em desenvolvimento
+
+O RA cobre só até a Sprint 1 e é parcial por natureza. Partes que só fazem sentido no memorial final não são cobradas:
+
+- **C5 (Conclusão) = 2 para todos.** Conclusão, considerações finais, seções das Sprints 2–4 e elementos pré-textuais ainda em texto de modelo não reduzem a nota do RA.
+- O que falta nessas partes entra na devolutiva como lista separada **"Para o memorial final"** (não conta na nota do RA), e não como "ponto a corrigir".
+- Os demais critérios continuam valendo para o conteúdo da S0 e da S1 (contexto, tecnologias, atividades individuais, artefatos, figuras, linguagem, siglas e referências).
+
+---
+
+## 6. Campos vazios
+
+- Autoavaliação sem resposta na 360 = 0.
+- Entrega sem RA = QUANT × 0 = 0.
+- Aluno sem nenhuma evidência: Hard = Soft = 0, marcados como NÃO ENTREGUE.
+- Nenhum campo vazio pode quebrar a nota final.
+
+---
+
+## 7. Uso da 360 – igual à v1
+
+Média dos pares sem a própria nota; fora da média as notas sem justificativa e as que declaram não ter contato. Comentários com acusações pessoais: use só a parte sobre o trabalho e recomende confirmar no histórico (ex.: PR).
+
+---
+
+## 8. Evidências por indicador
+
+Cada indicador de Hard e Soft, e cada critério do RA, traz:
+
+1. **Evidências a favor e contra**, separadas, de cada fonte disponível que tenha relação com o indicador.
+2. **Localização exata:** relatório = campo e sprint (ex.: [S1] Problemas Encontrados); RA = seção ou figura (ex.: [RA §3.3.2]); ClickUp = nome do card, status e datas; 360 = autor do comentário.
+3. **Trecho literal** entre aspas (até 2 linhas por evidência).
+4. **Decisão:** "padrão", "acima do padrão" ou "abaixo do padrão", e qual evidência decidiu.
+5. **Quando ficar no padrão por falta de dado:** quais fontes foram consultadas e o que não foi encontrado.
+
+| Indicador | Nota | Decisão | Evidências a favor | Evidências contra | Fontes sem evidência |
+| --- | --- | --- | --- | --- | --- |
+| Taxa de entrega [0–3] | 2,5 | padrão | [ClickUp] "Criar gerenciamento de categorias" – concluído em 16/09 | — | [360] nenhum comentário sobre entrega |
+
+---
+
+## 9. Regras gerais
+
+- Toda nota cita a evidência e a fonte: [S0], [S1], [RA], [ClickUp] ou [360].
+- Não infle por educação nem rebaixe por falta de texto.
+- Contradições entre fontes reduzem a nota do indicador afetado.
+- Aponte evolução ou estagnação entre S0 e S1 (no feedback).
+
+---
+
+## 10. Formato de saída
+
+### 10.1 Por aluno
+
+1. Linha de resumo: `Hard X · Soft Y · QUANT Q · Nota do RA R (QUALI P) · Entrega E · Autoavaliação A · Nota final N`
+2. Tabela de Hard e Soft no formato da seção 8 (com as linhas de total).
+3. Devolutiva do RA: 13 critérios com pontos, evidências a favor e contra; nota do RA (trava sim/não); QUALI; pontos a corrigir no RA; lista "Para o memorial final" (não conta na nota).
+4. Cálculo da nota final (componente, valor, peso, contribuição).
+5. Feedback para o aluno em tópicos (o que foi bem; conteúdo e processo; escrita do relatório): o que foi bem, citando o trecho; um ponto de conteúdo ou processo; um ponto de escrita (exemplos concretos em vez de afirmações genéricas).
+
+### 10.2 Visão geral
+
+- "Como ler": regras da v2.1.
+- Quadro-resumo ordenado pela nota final: Aluno, Nível, Hard, Soft, S0, S1, RA, QUANT, Nota RA, QUALI, Entrega, Autoavaliação, Nota final.
+- Pendências: entregas faltando e contradições entre fontes.
+
+### 10.3 Exemplo de cálculo
+
+Aluno com Hard 8,0, Soft 7,0, S0/S1/RA entregues (QUANT 10), nota do RA 8,5 (QUALI 0,85) e autoavaliação 8,0:
+
+- Entrega = 10 × 0,85 = 8,5
+- Nota final = 0,40 × 8,0 + 0,40 × 7,0 + 0,15 × 8,5 + 0,05 × 8,0 = 3,20 + 2,80 + 1,275 + 0,40 = **7,675 → 7,7**
+\end{Verbatim}
+
+\clearpage
+\section{Prompt v2.2}
+\begin{Verbatim}[breaklines=true,breakanywhere=true,fontsize=\footnotesize,frame=leftline,framesep=3mm,numbers=left,numbersep=2mm]
+# Prompt – Avaliação dos alunos – v2.2 (calibração com âncora em 8)
+
+Você vai avaliar os alunos de um projeto da disciplina usando como evidência os relatórios de sprint, o Relatório de Andamento (RA), o board do ClickUp e a avaliação 360 dos colegas. Esta versão parte da v1; o que não estiver descrito aqui continua igual à v1.
+
+---
+
+## 0. Entradas
+
+1. **Relatórios de sprint** (Sprint 0 e Sprint 1): Atividades Previstas, Atividades Concluídas, Problemas Encontrados, Lições Aprendidas, Próximos Passos.
+2. **RA (Relatório de Andamento)** em PDF, no formato Memorial Descritivo.
+3. **ClickUp**: cards atribuídos ao aluno, com status, criador e datas (criação, prazo, conclusão).
+4. **360**: autoavaliação (texto e nota 0–10) e nota 0–10 com justificativa para cada colega.
+
+Confira a lista de alunos do projeto contra as fontes. Aluno sem nenhuma evidência em nenhuma fonte: marque **NÃO ENTREGUE** em tudo (Hard, Soft, S0, S1, RA, 360) e registre nas pendências.
+
+---
+
+## 1. Nota final (0 a 10)
+
+**Nota final = 0,40 × Hard Skills + 0,40 × Soft Skills + 0,15 × Entrega + 0,05 × Autoavaliação**
+
+Hard e Soft medem a **competência do aluno**. Relatórios, RA, ClickUp e 360 são só evidências.
+
+Notas exibidas com 1 casa decimal (meio para cima); contas feitas com os valores sem arredondar.
+
+### 1.1 Âncora em 8, não no ponto médio
+
+| Nota | Significado |
+| --- | --- |
+| 9–10 | Destaque, com evidência concreta (entrega verificável acima do esperado, liderança confirmada pelos pares, lição generalizável aplicada) |
+| **8** | **Atende o esperado para o nível do aluno. É a nota padrão quando não há evidência contrária** |
+| 6–7 | Problema concreto e pontual, com evidência (ClickUp, PR, 360, contradição entre fontes) |
+| ≤ 5 | Problema grave com evidência (não entrega, ausência confirmada pelos pares, entrega com falha séria) |
+
+Valores padrão por indicador (somam 8):
+
+| Hard Skills | Padrão | Soft Skills | Padrão |
+| --- | --- | --- | --- |
+| Escopo [0–3] | 2,5 | Problema [0–4] | 3 |
+| Taxa de entrega [0–3] | 2,5 | Lição [0–4] | 3 |
+| Gaps [0–2] | 1,5 | Ownership [0–2] | 2 |
+| Próximos passos [0–2] | 1,5 | | |
+
+- Para subir acima do padrão: evidência de destaque.
+- Para descer abaixo do padrão: evidência concreta de problema.
+- Gaps N/A (100% concluído e confirmado pelas fontes): Hard = (escopo + taxa + próximos) × 10/8.
+- Nível IV: a taxa de entrega inclui o trabalho de gestão (criar e organizar tarefas, conduzir o cliente), verificado no ClickUp (criador e descrição dos cards) e na 360 — não só código.
+
+### 1.2 Texto raso não reduz Hard nem Soft
+
+- "Problemas: nenhum", "tudo concluído" ou lição genérica, **sem fonte que contradiga**, ficam no valor padrão. Registre: "sem evidência suficiente — não é falha de desempenho, é falta de dado".
+- Só desça se outra fonte contradisser o texto (ex.: o aluno diz "nenhum problema" e o RA ou a 360 mostram um problema real; diz "tudo concluído" e o card está em code review).
+- A rasidão do texto aparece só em dois lugares: no feedback de escrita e no QUALI do RA (critérios C3 e C4).
+
+### 1.3 Relato x relato não reduz nota (v2.2)
+
+- Um indicador só fica abaixo do padrão com **fonte verificável**: ClickUp (status, datas, criador do card), PR ou histórico do repositório, entrega ausente (S0, S1, RA, 360), ou contradição do aluno com o próprio documento (ex.: S1 diz "usando mock" e o RA diz "integrado").
+- **Relato de terceiro** (comentário da 360, S1 ou RA de outro aluno) sem fonte verificável que o confirme deixa o indicador no padrão e vira pergunta na seção "Dúvidas para tirar com o aluno". Isso vale também para relatos divergentes entre colegas (um diz X, outro diz Y).
+- Quando a resposta do aluno ou o histórico confirmar o relato, a nota é ajustada.
+- O feedback ao aluno não afirma como fato o que é só relato: atribua ("na 360, um colega comentou...") ou transforme em orientação.
+
+---
+
+## 2. Passo 1 – Dataset (igual à v1)
+
+Para o ClickUp, separe os cards da S0/S1 (criados até o fim da S1) dos cards já planejados para a sprint seguinte; só os primeiros contam como entrega. Registre o status no fim da S1 e o status atual quando diferirem.
+
+---
+
+## 3. Passo 2 – Hard Skills (0 a 10)
+
+Hard Skills = escopo [0–3] + taxa de entrega [0–3] + justificativa de gaps [0–2] + próximos passos [0–2]. Critérios de cada indicador iguais à v1, aplicados a partir do padrão da seção 1.1.
+
+## 4. Passo 3 – Soft Skills (0 a 10)
+
+Soft Skills = especificidade do problema [0–4] + nível da lição [0–4] + ownership [0–2]. Critérios iguais à v1, aplicados a partir do padrão da seção 1.1. A 360 entra principalmente em ownership.
+
+---
+
+## 5. Passo 4 – Entrega = QUANT × QUALI
+
+### 5.1 QUANT – igual à v1
+
+| S0 | S1 | RA | QUANT |
+| --- | --- | --- | --- |
+| sim | sim | sim | 10 |
+| sim | não | sim | 9 |
+| não | sim | sim | 9 |
+| não | não | sim | 8 |
+| sim | sim | não | 2 |
+| sim | não | não | 1 |
+| não | sim | não | 1 |
+| não | não | não | 0 |
+
+### 5.2 QUALI = nota do RA ÷ 10
+
+- Substitui a tabela de faixas da v1. Exemplo: RA 8,5 → QUALI 0,85.
+- Os 13 critérios do RA (C1–C5, F1–F2, A1–A4, B1–B2), os pesos, as regras de aplicação e a fórmula da nota do RA são os da v1.
+- A trava continua: C3 ou F1 = 0 → nota do RA limitada a 6,0 → QUALI máximo de 0,6.
+- RA não entregue → QUALI 0.
+- **Entrega = QUANT × QUALI.**
+
+### 5.3 RA em desenvolvimento (v2.1)
+
+O RA cobre só até a Sprint 1 e é parcial por natureza. Partes que só fazem sentido no memorial final não são cobradas:
+
+- **C5 (Conclusão) = 2 para todos.** Conclusão, considerações finais, seções das Sprints 2–4 e elementos pré-textuais ainda em texto de modelo não reduzem a nota do RA.
+- O que falta nessas partes entra na devolutiva como lista separada **"Para o memorial final"** (não conta na nota do RA), e não como "ponto a corrigir".
+- Os demais critérios continuam valendo para o conteúdo da S0 e da S1 (contexto, tecnologias, atividades individuais, artefatos, figuras, linguagem, siglas e referências).
+
+---
+
+## 6. Campos vazios
+
+- Autoavaliação sem resposta na 360 = 0.
+- Entrega sem RA = QUANT × 0 = 0.
+- Aluno sem nenhuma evidência: Hard = Soft = 0, marcados como NÃO ENTREGUE.
+- Nenhum campo vazio pode quebrar a nota final.
+
+---
+
+## 7. Uso da 360 – igual à v1
+
+Média dos pares sem a própria nota; fora da média as notas sem justificativa e as que declaram não ter contato. Comentários com acusações pessoais: use só a parte sobre o trabalho e recomende confirmar no histórico (ex.: PR).
+
+---
+
+## 8. Evidências por indicador
+
+Cada indicador de Hard e Soft, e cada critério do RA, traz:
+
+1. **Evidências a favor e contra**, separadas, de cada fonte disponível que tenha relação com o indicador.
+2. **Localização exata:** relatório = campo e sprint (ex.: [S1] Problemas Encontrados); RA = seção ou figura (ex.: [RA §3.3.2]); ClickUp = nome do card, status e datas; 360 = autor do comentário.
+3. **Trecho literal** entre aspas (até 2 linhas por evidência).
+4. **Decisão:** "padrão", "acima do padrão" ou "abaixo do padrão", e qual evidência decidiu.
+5. **Quando ficar no padrão por falta de dado:** quais fontes foram consultadas e o que não foi encontrado.
+
+| Indicador | Nota | Decisão | Evidências a favor | Evidências contra | Fontes sem evidência |
+| --- | --- | --- | --- | --- | --- |
+| Taxa de entrega [0–3] | 2,5 | padrão | [ClickUp] "Criar gerenciamento de categorias" – concluído em 16/09 | — | [360] nenhum comentário sobre entrega |
+
+---
+
+## 9. Regras gerais
+
+- Toda nota cita a evidência e a fonte: [S0], [S1], [RA], [ClickUp] ou [360].
+- Não infle por educação nem rebaixe por falta de texto.
+- Contradições entre fontes reduzem a nota do indicador afetado.
+- Aponte evolução ou estagnação entre S0 e S1 (no feedback).
+
+---
+
+## 10. Formato de saída
+
+### 10.1 Por aluno
+
+1. Linha de resumo: `Hard X · Soft Y · QUANT Q · Nota do RA R (QUALI P) · Entrega E · Autoavaliação A · Nota final N`
+2. Tabela de Hard e Soft no formato da seção 8 (com as linhas de total).
+3. Devolutiva do RA: 13 critérios com pontos, evidências a favor e contra; nota do RA (trava sim/não); QUALI; pontos a corrigir no RA; lista "Para o memorial final" (não conta na nota).
+4. Cálculo da nota final (componente, valor, peso, contribuição).
+5. Dúvidas para tirar com o aluno antes de fechar a nota: pergunta, ponto dúbio (fonte) e o que a resposta pode mudar.
+6. Feedback para o aluno em tópicos (o que foi bem; conteúdo e processo; escrita do relatório): o que foi bem, citando o trecho; um ponto de conteúdo ou processo; um ponto de escrita (exemplos concretos em vez de afirmações genéricas).
+
+### 10.2 Visão geral
+
+- "Como ler": regras da v2.2.
+- Quadro-resumo ordenado pela nota final: Aluno, Nível, Hard, Soft, S0, S1, RA, QUANT, Nota RA, QUALI, Entrega, Autoavaliação, Nota final.
+- Pendências: entregas faltando e contradições entre fontes.
+
+### 10.3 Exemplo de cálculo
+
+Aluno com Hard 8,0, Soft 7,0, S0/S1/RA entregues (QUANT 10), nota do RA 8,5 (QUALI 0,85) e autoavaliação 8,0:
+
+- Entrega = 10 × 0,85 = 8,5
+- Nota final = 0,40 × 8,0 + 0,40 × 7,0 + 0,15 × 8,5 + 0,05 × 8,0 = 3,20 + 2,80 + 1,275 + 0,40 = **7,675 → 7,7**
+\end{Verbatim}
+
+\end{document}

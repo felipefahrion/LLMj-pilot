@@ -1,0 +1,25 @@
+|diff| >= 0.5
+  T1: 7/32 reports = 22% [11%, 39%]; LLM higher in 3, lower in 4
+  T2: 15/28 reports = 54% [36%, 70%]; LLM higher in 7, lower in 8
+|diff| >= 0.8
+  T1: 4/32 reports = 12% [5%, 28%]; LLM higher in 2, lower in 2
+  T2: 7/28 reports = 25% [13%, 43%]; LLM higher in 3, lower in 4
+|diff| >= 1.0
+  T1: 3/32 reports = 9% [3%, 24%]; LLM higher in 2, lower in 1
+  T2: 4/28 reports = 14% [6%, 31%]; LLM higher in 2, lower in 2
+cls student level part  llm  prof  diff                 note
+ T1     E12    IV   RF  6.1   4.2   1.9 memorial_resubmitted
+ T1      E7    II   RA  7.0   8.1  -1.1                  NaN
+ T1     E12    IV   RA  3.4   2.4   1.0 memorial_resubmitted
+ T1      E1    IV   RA  8.1   9.0  -0.9                  NaN
+ T2      E9    II   RF  9.1   7.0   2.1                  NaN
+ T2     E12     I   RF  8.5   7.0   1.5                  NaN
+ T2      E2   III   RA  8.0   9.0  -1.0                  NaN
+ T2     E14    II   RF  8.0   9.0  -1.0                  NaN
+ T2      E6     I   RA  8.2   9.1  -0.9                  NaN
+ T2     E14    II   RA  8.1   9.0  -0.9                  NaN
+ T2     E10    IV   RA  8.9   8.1   0.8                  NaN
+T2 all G1 n=14 rho=0.31 [-0.41, 0.83]
+T2 without E9,E12 G1 n=12 rho=0.55 [-0.18, 0.94]
+T1 G1 SD llm=1.05 prof=1.38 ratio=0.76 [0.67, 1.23]
+T2 G1 SD llm=0.51 prof=0.66 ratio=0.77 [0.54, 1.07]

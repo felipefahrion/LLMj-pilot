@@ -1,0 +1,485 @@
+% Supplementary material (anonymised for double-blind review).
+% Tables generated from the CSV files in data/ and results/ of this record.
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\fillin}[1]{\textcolor{red}{[#1]}}
+
+\title{Supplementary Material for\\``Towards Multi-Evidence Competency Assessment in Software Engineering Education: An Experience Report on LLM-as-a-Judge''}
+\author{Anonymous Authors}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This document accompanies the paper and is anonymised for double-blind review. It contains the complete rubric given to the judge (Section~\ref{sec:s-rubric}), the judge's setup and output structure (Section~\ref{sec:s-judge}), the anonymised grades and the judge's score components (Section~\ref{sec:s-data}), the agreement results with their confidence intervals (Section~\ref{sec:s-agreement}), excerpts of the judge's feedback (Section~\ref{sec:s-feedback}) and instructions to reproduce the analysis (Section~\ref{sec:s-repro}). The data files and scripts are in the same record.
+
+\section{Context and Anonymisation}
+\label{sec:s-context}
+
+Two classes of a project-based software engineering course ran in parallel in the same semester, with different instructors and different client projects. Each team built software for an external client over five sprints (S0 to S4). Class~1 had 17 students and the judge was used during the semester; Class~2 had 15 students and the judge was run after the semester, for comparison with the instructor's grades only. Students have a level from I to IV in the course; level IV students have a management role in the team.
+
+The semester grade combines two components: the progress report (RA), which covers S0 and S1, and the final report (RF), which covers S2 to S4 and the final memorial. For both graders, G1 $= 0.25 \times \text{RA} + 0.75 \times \text{RF}$.
+
+\paragraph{Codes.} In each class, students are coded E1, E2, \ldots\ in random order. Codes are valid within a class only: E1 in Class~1 and E1 in Class~2 are different students. The key between codes and names is not published.
+
+\paragraph{What is not included.} The students' own texts, the passages the judge used as evidence and the individual feedback documents are not published, because they could identify students. The feedback excerpts in Section~\ref{sec:s-feedback} are short, translated from Portuguese and stripped of names.
+
+\section{Rubric}
+\label{sec:s-rubric}
+
+\subsection{Grade Formula}
+Both components (RA and RF) use the same formula:
+\begin{equation*}
+\text{Grade} = 0.40\,\text{Hard} + 0.40\,\text{Soft} + 0.15\,\text{Delivery} + 0.05\,\text{Self}.
+\end{equation*}
+\begin{itemize}
+  \item \textbf{Hard} (0--10) $=$ scope [0--3] $+$ delivery rate [0--3] $+$ justification of gaps [0--2] $+$ next steps [0--2]. When the student completed everything and the sources confirm it, gaps are not applicable and Hard $=$ (scope $+$ delivery rate $+$ next steps) $\times 10/8$.
+  \item \textbf{Soft} (0--10) $=$ specificity of the problem reported [0--4] $+$ depth of the lesson learned [0--4] $+$ ownership [0--2].
+  \item \textbf{Delivery} $=$ QUANT $\times$ (document grade $\div$ 10). The document is the RA in the first component and the memorial in the second.
+  \item \textbf{Self} is the grade the student gave themselves in the 360 peer assessment (0 if the student did not answer).
+\end{itemize}
+
+\subsection{Anchoring at 8}
+\begin{itemize}
+  \item Without contrary evidence, indicators stay at their default: scope 2.5, delivery rate 2.5, gaps 1.5 and next steps 1.5 (Hard $=$ 8); problem 3, lesson 3 and ownership 2 (Soft $=$ 8).
+  \item A score of 9--10 requires evidence of a highlight; 6--7 requires evidence of a specific problem; 5 or less requires evidence of a serious problem.
+  \item Shallow writing does not lower Hard or Soft. Lack of detail is scored only in document criteria C3 and C4.
+\end{itemize}
+
+\subsection{Verifiable-Evidence Rule}
+A score only goes down on a verifiable source (the commit history, the task board, a missing delivery, or a contradiction in the student's own text) or on the student's own admission. A teammate's claim in the 360 assessment that no other source confirms does not lower a score; the judge turns it into a question for the student instead. Class~2 had no task board, so the management work of level~IV students had no verifiable source and never lowered a score.
+
+\subsection{QUANT}
+\begin{itemize}
+  \item \textbf{RA:} 10 when the S0 and S1 sprint reports and the RA were delivered. Each missing sprint report subtracts 1 point (9 or 8). Without the RA, QUANT is 2, 1 or 0, depending on the sprint reports delivered.
+  \item \textbf{RF:} starts at 10 and loses 1 point for each missing S2, S3 or S4 sprint report. A late report counts as delivered.
+\end{itemize}
+
+\subsection{Document Criteria}
+Each criterion scores 0, 1 or 2 (Table~\ref{tab:s-criteria}). The document grade is
+\begin{equation*}
+\text{Document} = \frac{1}{10} \sum_{c} \frac{w_c \times p_c}{2},
+\end{equation*}
+where $w_c$ is the weight of criterion $c$ and $p_c \in \{0, 1, 2\}$ its points, rounded to one decimal place. The weights sum to 100, so a document with every criterion at 2 scores 10.0. If C3 or F1 scores 0, the document grade is capped at 6.0. In the RA, the conclusion (C5) scores 2 for every student, because the document is still in progress; in the memorial, C5 is assessed. Only the chapter about the class project is assessed.
+
+\begin{table}[ht]
+\centering
+\caption{Document criteria and weights.}
+\label{tab:s-criteria}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Block & Criterion & Weight \\
+\midrule
+Content & C1 Context and participants & 5 \\
+ & C2 Process and technologies & 8 \\
+ & C3 Individual activities & 12 \\
+ & C4 Difficulties and lessons & 10 \\
+ & C5 Conclusion & 5 \\
+Figures and tables & F1 Mandatory artifacts (database, architecture, screens) & 12 \\
+ & F2 Figure--text integration & 8 \\
+Presentation & A1 Language & 8 \\
+ & A2 Visual formatting & 6 \\
+ & A3 Captions and lists & 6 \\
+ & A4 Acronyms and abbreviations & 5 \\
+Bibliography & B1 Citation style and ordering & 8 \\
+ & B2 Correspondence between text and reference list & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Judge Setup and Output}
+\label{sec:s-judge}
+
+For each student, the judge received the sprint reports, the RA or the RF (including the memorial), both rounds of the 360 assessment, the task board (Class~1 only) and the commit history of the team's repositories (three repositories in Class~1: backend, mobile and web; two in Class~2: backend and frontend). The RA was assessed with prompt version v2.2 and the RF with v2.2-P, the same prompt adapted to the memorial; both classes used the same rules. We used a single model, Claude Opus~5.5 (Anthropic), through its chat interface rather than the API, so sampling parameters such as temperature were not under our control.
+
+For each student the judge returned one consolidated document with: (1) per indicator and per document criterion, a score, a justification and the evidence it relied on; (2) QUANT, Delivery, Self and the component grade; (3) feedback addressed to the student; and (4) questions to clarify with the student, each with the effect the answer would have on the grade.
+
+\paragraph{Prompts.} The full text of the prompts, in the original Portuguese, is in \texttt{prompts/prompts\_pt-br.tex}: v1 (the first version, used in Class~1), v2.1 (anchoring at 8, shallow writing no longer lowers Hard or Soft, and the RA is treated as a document in progress) and v2.2 (adds the verifiable-evidence rule and the questions to clarify with the student; used in both classes). Only the names of the course and the university and the address of the library's reference guide were removed. In the prompts, Delivery is written as QUANT $\times$ QUALI, where QUALI is the document grade divided by 10 (v2.1 onwards; v1 converted the document grade into bands from 0.5 to 1.0). \fillin{TO BE ADDED: text of v2.2-P, if it exists as a separate file.}
+
+\paragraph{Order of grading.} In Class~1, the instructor graded the RA before seeing the judge's grades; for the RF, the same cannot be stated. In Class~2, the judge had no access to the instructor's grades.
+
+\section{Data}
+\label{sec:s-data}
+
+Tables~\ref{tab:grades-c1} and~\ref{tab:grades-c2} give the grades of both graders. Tables~\ref{tab:comp-c1-rf} to~\ref{tab:crit-c2-mem} give the judge's components. In the component tables, Hard is shown rounded to one decimal place when gaps are not applicable (e.g.\ 8.75 as 8.8); the grade uses the exact value. The script \texttt{check\_rubric.py} recomputes every document grade, Delivery value and component grade from the rubric; no recomputed value differs from the reported one by more than 0.1.
+
+\paragraph{Notes to Tables~\ref{tab:grades-c1} and~\ref{tab:grades-c2}.}
+$^{a}$~The student sent a new version of the memorial; the judge's RF grade uses the new version, and there are signs that the instructor graded the earlier one.
+$^{b}$~The student delivered no artifacts and is excluded from all statistics; the level is not shown because the student was the only one at that level.
+$^{c}$~The student dropped out mid-semester after delivering every sprint report, the RA and the memorial, with commits in every sprint; the instructor gave 0, and the student is excluded from the agreement statistics.
+In Class~2, the instructor's official grade for level~IV students also includes a panel grade that the judge did not assess; the instructor's grades shown here exclude it.
+
+\begin{table}[ht]
+\centering
+\caption{RA and RF grades from the judge and the instructor, Class~1.}
+\label{tab:grades-c1}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Judge} & \multicolumn{2}{c}{Instructor} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Student & Level & RA & RF & RA & RF \\
+\midrule
+E1 & IV & 8.1 & 8.3 & 9.0 & 8.3 \\
+E2 & II & 8.2 & 8.5 & 8.1 & 8.3 \\
+E3 & III & 9.5 & 9.6 & 9.5 & 9.8 \\
+E4 & III & 9.7 & 9.9 & 9.5 & 9.9 \\
+E5 & IV & 7.7 & 8.4 & 7.8 & 8.4 \\
+E6 & II & 8.1 & 9.8 & 8.0 & 9.8 \\
+E7 & II & 7.0 & 8.0 & 8.1 & 8.2 \\
+E8$^{a}$ & IV & 9.0 & 7.7 & 9.0 & 8.1 \\
+E9 & IV & 7.4 & 7.5 & 7.2 & 7.5 \\
+E10$^{b}$ & -- & 0.0 & 0.0 & 0.0 & 0.0 \\
+E11 & II & 7.8 & 9.6 & 7.1 & 9.6 \\
+E12$^{a}$ & IV & 3.4 & 6.1 & 2.4 & 4.2 \\
+E13$^{a}$ & IV & 8.6 & 9.3 & 8.6 & 9.0 \\
+E14 & III & 8.2 & 8.4 & 8.7 & 8.4 \\
+E15 & II & 8.2 & 8.5 & 8.0 & 8.5 \\
+E16 & II & 7.7 & 9.5 & 8.1 & 9.5 \\
+E17 & III & 7.9 & 7.9 & 8.4 & 8.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{RA and RF grades from the judge and the instructor, Class~2.}
+\label{tab:grades-c2}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Judge} & \multicolumn{2}{c}{Instructor} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Student & Level & RA & RF & RA & RF \\
+\midrule
+E1$^{c}$ & II & 8.2 & 8.5 & 0.0 & 0.0 \\
+E2 & III & 8.0 & 8.6 & 9.0 & 8.0 \\
+E3 & III & 8.9 & 9.5 & 9.5 & 9.0 \\
+E4 & IV & 7.8 & 8.7 & 8.1 & 8.1 \\
+E5 & IV & 7.8 & 8.6 & 8.5 & 8.5 \\
+E6 & I & 8.2 & 8.5 & 9.1 & 8.0 \\
+E7 & III & 9.1 & 9.8 & 9.5 & 9.5 \\
+E8 & II & 8.6 & 8.4 & 8.6 & 9.0 \\
+E9 & II & 9.2 & 9.1 & 9.0 & 7.0 \\
+E10 & IV & 8.9 & 8.4 & 8.1 & 8.6 \\
+E11 & II & 8.2 & 8.2 & 8.5 & 8.0 \\
+E12 & I & 8.5 & 8.5 & 8.5 & 7.0 \\
+E13 & I & 8.5 & 9.8 & 9.0 & 9.5 \\
+E14 & II & 8.1 & 8.0 & 9.0 & 9.0 \\
+E15 & IV & 8.0 & 8.4 & 7.6 & 8.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\paragraph{Missing components.} \fillin{TO BE ADDED: the judge's RA components and RA criteria for Class~1.}
+
+\begin{table}[ht]
+\centering
+\caption{Judge's components of the RF grade, Class~1.}
+\label{tab:comp-c1-rf}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Student & Hard & Soft & QUANT & Memorial & Delivery & Self & Grade \\
+\midrule
+E1 & 8.0 & 8.5 & 10 & 8.1 & 8.1 & 9.0 & 8.3 \\
+E2 & 8.0 & 9.0 & 9 & 9.2 & 8.3 & 9.5 & 8.5 \\
+E3 & 9.5 & 10.0 & 9 & 10.0 & 9.0 & 9.5 & 9.6 \\
+E4 & 10.0 & 10.0 & 10 & 10.0 & 10.0 & 8.0 & 9.9 \\
+E5 & 7.5 & 8.5 & 10 & 10.0 & 10.0 & 9.0 & 8.4 \\
+E6 & 9.5 & 10.0 & 10 & 10.0 & 10.0 & 10.0 & 9.8 \\
+E7 & 8.1 & 8.0 & 9 & 8.5 & 7.7 & 9.0 & 8.0 \\
+E8 & 8.0 & 7.5 & 7 & 9.8 & 6.9 & 9.0 & 7.7 \\
+E9 & 6.5 & 8.0 & 10 & 9.3 & 9.3 & 7.0 & 7.5 \\
+E11 & 9.5 & 9.5 & 10 & 10.0 & 10.0 & 10.0 & 9.6 \\
+E12 & 6.5 & 6.0 & 8 & 9.0 & 7.2 & 0.0 & 6.1 \\
+E13 & 9.0 & 9.5 & 10 & 9.4 & 9.4 & 9.0 & 9.3 \\
+E14 & 8.5 & 8.5 & 10 & 7.7 & 7.7 & 9.6 & 8.4 \\
+E15 & 8.0 & 8.5 & 10 & 9.7 & 9.7 & 9.5 & 8.5 \\
+E16 & 9.4 & 9.5 & 10 & 10.0 & 10.0 & 8.0 & 9.5 \\
+E17 & 7.5 & 8.5 & 9 & 8.0 & 7.2 & 8.0 & 7.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Judge's scores on the document criteria of the memorial, Class~1.}
+\label{tab:crit-c1-mem}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccccccccr@{}}
+\toprule
+Student & C1 & C2 & C3 & C4 & C5 & F1 & F2 & A1 & A2 & A3 & A4 & B1 & B2 & Grade \\
+\midrule
+E1 & 2 & 1 & 1 & 1 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 1 & 2 & 8.1 \\
+E2 & 2 & 2 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 1 & 9.2 \\
+E3 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 10.0 \\
+E4 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 10.0 \\
+E5 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 10.0 \\
+E6 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 10.0 \\
+E7 & 2 & 2 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 1 & 2 & 1 & 1 & 8.5 \\
+E8 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 1 & 2 & 2 & 9.8 \\
+E9 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 1 & 9.3 \\
+E11 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 10.0 \\
+E12 & \multicolumn{13}{c}{\textit{criteria of the resubmitted version not recorded}} & 9.0 \\
+E13 & \multicolumn{13}{c}{\textit{criteria of the resubmitted version not recorded}} & 9.4 \\
+E14 & 2 & 2 & 1 & 1 & 2 & 1 & 2 & 2 & 2 & 2 & 1 & 2 & 1 & 7.7 \\
+E15 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 1 & 9.7 \\
+E16 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 10.0 \\
+E17 & 2 & 1 & 1 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 1 & 1 & 1 & 8.0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize $^{*}$Capped at 6.0 because C3 or F1 is 0.
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Judge's components of the RA grade, Class~2.}
+\label{tab:comp-c2-ra}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Student & Hard & Soft & QUANT & RA & Delivery & Self & Grade \\
+\midrule
+E1 & 8.8 & 8.0 & 10 & 7.3 & 7.3 & 9.0 & 8.2 \\
+E2 & 8.0 & 8.0 & 9 & 9.2 & 8.3 & 7.0 & 8.0 \\
+E3 & 9.5 & 9.5 & 10 & 5.8 & 5.8 & 9.5 & 8.9 \\
+E4 & 8.0 & 8.5 & 9 & 5.8 & 5.2 & 9.0 & 7.8 \\
+E5 & 7.5 & 8.5 & 9 & 7.4 & 6.7 & 7.5 & 7.8 \\
+E6 & 8.0 & 9.0 & 10 & 6.0 & 6.0 & 9.5 & 8.2 \\
+E7 & 9.0 & 9.0 & 10 & 9.4 & 9.4 & 9.5 & 9.1 \\
+E8 & 8.8 & 8.5 & 10 & 8.3 & 8.3 & 9.0 & 8.6 \\
+E9 & 10.0 & 9.5 & 10 & 6.0 & 6.0 & 9.0 & 9.2 \\
+E10 & 8.0 & 9.5 & 10 & 9.6 & 9.6 & 9.0 & 8.9 \\
+E11 & 9.4 & 8.0 & 10 & 6.0 & 6.0 & 7.0 & 8.2 \\
+E12 & 9.0 & 9.0 & 10 & 6.0 & 6.0 & 8.0 & 8.5 \\
+E13 & 9.0 & 9.0 & 10 & 6.0 & 6.0 & 9.0 & 8.5 \\
+E14 & 8.1 & 8.0 & 10 & 8.1 & 8.1 & 9.0 & 8.1 \\
+E15 & 8.0 & 8.0 & 9 & 8.7 & 7.8 & 9.0 & 8.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Judge's scores on the document criteria of the RA, Class~2.}
+\label{tab:crit-c2-ra}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccccccccr@{}}
+\toprule
+Student & C1 & C2 & C3 & C4 & C5 & F1 & F2 & A1 & A2 & A3 & A4 & B1 & B2 & Grade \\
+\midrule
+E1 & 2 & 1 & 1 & 1 & 2 & 2 & 1 & 1 & 2 & 2 & 2 & 1 & 2 & 7.3 \\
+E2 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 9.2 \\
+E3 & 2 & 1 & 2 & 2 & 2 & 0 & 0 & 2 & 2 & 1 & 2 & 0 & 0 & 5.8$^{*}$ \\
+E4 & 2 & 1 & 1 & 1 & 2 & 0 & 2 & 2 & 2 & 2 & 2 & 0 & 0 & 5.8$^{*}$ \\
+E5 & 2 & 2 & 2 & 1 & 2 & 1 & 0 & 2 & 2 & 2 & 2 & 1 & 1 & 7.4 \\
+E6 & 2 & 2 & 2 & 1 & 2 & 0 & 0 & 2 & 2 & 2 & 2 & 2 & 2 & 6.0$^{*}$ \\
+E7 & 2 & 2 & 2 & 2 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 9.4 \\
+E8 & 2 & 2 & 2 & 1 & 2 & 2 & 0 & 2 & 2 & 2 & 2 & 1 & 2 & 8.3 \\
+E9 & 2 & 2 & 2 & 2 & 2 & 0 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 6.0$^{*}$ \\
+E10 & 2 & 2 & 2 & 2 & 2 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 2 & 9.6 \\
+E11 & 2 & 1 & 2 & 0 & 2 & 2 & 0 & 2 & 2 & 1 & 2 & 0 & 0 & 6.0 \\
+E12 & 2 & 2 & 2 & 2 & 2 & 0 & 1 & 2 & 2 & 2 & 2 & 2 & 1 & 6.0$^{*}$ \\
+E13 & 2 & 1 & 2 & 2 & 2 & 0 & 0 & 2 & 2 & 2 & 2 & 0 & 0 & 6.0$^{*}$ \\
+E14 & 2 & 1 & 2 & 1 & 2 & 2 & 1 & 2 & 2 & 2 & 1 & 1 & 2 & 8.1 \\
+E15 & 2 & 1 & 2 & 2 & 2 & 1 & 2 & 2 & 2 & 1 & 2 & 2 & 2 & 8.7 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize $^{*}$Capped at 6.0 because C3 or F1 is 0.
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Judge's components of the RF grade, Class~2.}
+\label{tab:comp-c2-rf}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Student & Hard & Soft & QUANT & Memorial & Delivery & Self & Grade \\
+\midrule
+E1 & 8.8 & 8.5 & 10 & 7.7 & 7.7 & 9.5 & 8.5 \\
+E2 & 8.5 & 9.0 & 9 & 9.2 & 8.3 & 8.0 & 8.6 \\
+E3 & 9.5 & 10.0 & 10 & 8.1 & 8.1 & 9.0 & 9.5 \\
+E4 & 8.5 & 9.0 & 10 & 8.4 & 8.4 & 9.0 & 8.7 \\
+E5 & 8.0 & 9.5 & 9 & 8.3 & 7.5 & 9.0 & 8.6 \\
+E6 & 8.5 & 10.0 & 8 & 6.0 & 4.8 & 8.0 & 8.5 \\
+E7 & 9.5 & 10.0 & 10 & 10.0 & 10.0 & 9.5 & 9.8 \\
+E8 & 8.1 & 8.5 & 10 & 8.7 & 8.7 & 9.0 & 8.4 \\
+E9 & 9.5 & 9.5 & 7 & 10.0 & 7.0 & 8.0 & 9.1 \\
+E10 & 8.0 & 8.5 & 9 & 9.4 & 8.5 & 10.0 & 8.4 \\
+E11 & 9.0 & 8.0 & 8 & 8.7 & 7.0 & 8.0 & 8.2 \\
+E12 & 9.0 & 9.0 & 10 & 6.0 & 6.0 & 8.0 & 8.5 \\
+E13 & 10.0 & 10.0 & 10 & 8.9 & 8.9 & 9.5 & 9.8 \\
+E14 & 8.5 & 8.0 & 8 & 8.1 & 6.5 & 9.0 & 8.0 \\
+E15 & 8.0 & 8.5 & 10 & 8.7 & 8.7 & 9.0 & 8.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Judge's scores on the document criteria of the memorial, Class~2.}
+\label{tab:crit-c2-mem}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccccccccr@{}}
+\toprule
+Student & C1 & C2 & C3 & C4 & C5 & F1 & F2 & A1 & A2 & A3 & A4 & B1 & B2 & Grade \\
+\midrule
+E1 & 2 & 2 & 1 & 1 & 2 & 2 & 1 & 1 & 2 & 2 & 2 & 1 & 2 & 7.7 \\
+E2 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 9.2 \\
+E3 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 0 & 0 & 8.1 \\
+E4 & 2 & 2 & 1 & 2 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 1 & 2 & 8.4 \\
+E5 & 2 & 2 & 2 & 2 & 2 & 1 & 1 & 2 & 2 & 2 & 2 & 1 & 1 & 8.3 \\
+E6 & 2 & 2 & 2 & 2 & 2 & 0 & 0 & 2 & 2 & 2 & 2 & 2 & 2 & 6.0$^{*}$ \\
+E7 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 10.0 \\
+E8 & 2 & 2 & 2 & 1 & 2 & 2 & 1 & 2 & 2 & 2 & 2 & 1 & 2 & 8.7 \\
+E9 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 2 & 10.0 \\
+E10 & 2 & 2 & 2 & 2 & 1 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 2 & 9.4 \\
+E11 & 2 & 1 & 2 & 1 & 2 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 2 & 8.7 \\
+E12 & 2 & 2 & 2 & 2 & 2 & 0 & 1 & 2 & 2 & 2 & 2 & 2 & 1 & 6.0$^{*}$ \\
+E13 & 2 & 2 & 2 & 2 & 2 & 2 & 0 & 2 & 2 & 2 & 2 & 2 & 1 & 8.9 \\
+E14 & 2 & 1 & 2 & 1 & 2 & 2 & 1 & 2 & 2 & 2 & 1 & 1 & 2 & 8.1 \\
+E15 & 2 & 1 & 2 & 2 & 2 & 1 & 2 & 2 & 2 & 1 & 2 & 2 & 2 & 8.7 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize $^{*}$Capped at 6.0 because C3 or F1 is 0.
+\end{table}
+
+
+\clearpage
+\section{Agreement Between the Judge and the Instructors}
+\label{sec:s-agreement}
+
+Table~\ref{tab:s-agreement} reproduces the agreement measures of the paper. MAE is the mean absolute difference between the judge's and the instructor's grades; bias is the mean of (judge $-$ instructor); identical counts students with the same grade from both graders (G1 compared at the second decimal place). Each estimate is followed by its 95\% confidence interval (CI) as [lower bound, upper bound], computed by the percentile bootstrap with 10,000 resamples (seed 2027). Exclusions: Class~1 E10 and Class~2 E1 (notes $^{b}$ and $^{c}$ above).
+
+\begin{table}[ht]
+\centering
+\caption{Agreement per class and component, with 95\% CIs.}
+\label{tab:s-agreement}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrlllr@{}}
+\toprule
+Class & Comp. & $n$ & Identical & MAE [CI] & Bias [CI] & Spearman $\rho$ [CI] & Pearson $r$ \\
+\midrule
+Class 1 & RA & 16 & 3 & 0.37 [0.21, 0.56] & $-$0.06 [$-$0.32, 0.19] & 0.77 [0.41, 0.95] & 0.95 \\
+Class 1 & RF & 16 & 9 & 0.21 [0.05, 0.46] & +0.09 [$-$0.09, 0.37] & 0.98 [0.88, 1.00] & 0.95 \\
+Class 1 & G1 & 16 & 0 & 0.25 [0.12, 0.46] & +0.05 [$-$0.12, 0.31] & 0.94 [0.77, 0.99] & 0.96 \\
+Class 2 & RA & 14 & 2 & 0.50 [0.34, 0.66] & $-$0.30 [$-$0.55, $-$0.02] & 0.47 [$-$0.08, 0.80] & 0.47 \\
+Class 2 & RF & 14 & 0 & 0.64 [0.39, 0.94] & +0.38 [0.00, 0.78] & 0.26 [$-$0.45, 0.79] & 0.41 \\
+Class 2 & G1 & 14 & 0 & 0.43 [0.21, 0.69] & +0.21 [$-$0.09, 0.53] & 0.31 [$-$0.42, 0.83] & 0.46 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:s-divergences} lists the reports where the judge and the instructor differed by at least 0.8 points. The paper discusses those that differ by at least 1.0 point.
+
+\begin{table}[ht]
+\centering
+\caption{Reports with $|\text{judge} - \text{instructor}| \geq 0.8$. Diff.\ is judge minus instructor.}
+\label{tab:s-divergences}
+\small
+\begin{tabular}{@{}llllrrr@{}}
+\toprule
+Class & Student & Level & Report & Judge & Instructor & Diff. \\
+\midrule
+Class 1 & E12 & IV & RF & 6.1 & 4.2 & +1.9 \\
+Class 1 & E7 & II & RA & 7.0 & 8.1 & $-$1.1 \\
+Class 1 & E12 & IV & RA & 3.4 & 2.4 & +1.0 \\
+Class 1 & E1 & IV & RA & 8.1 & 9.0 & $-$0.9 \\
+Class 2 & E9 & II & RF & 9.1 & 7.0 & +2.1 \\
+Class 2 & E12 & I & RF & 8.5 & 7.0 & +1.5 \\
+Class 2 & E2 & III & RA & 8.0 & 9.0 & $-$1.0 \\
+Class 2 & E14 & II & RF & 8.0 & 9.0 & $-$1.0 \\
+Class 2 & E6 & I & RA & 8.2 & 9.1 & $-$0.9 \\
+Class 2 & E14 & II & RA & 8.1 & 9.0 & $-$0.9 \\
+Class 2 & E10 & IV & RA & 8.9 & 8.1 & +0.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Feedback Excerpts and Meeting Questions}
+\label{sec:s-feedback}
+
+Table~\ref{tab:s-excerpts} gives 15 excerpts of the judge's feedback, translated from Portuguese; the paper shows rows 1--11. Teammates' names, service names and pull request numbers were replaced by bracketed descriptions; omissions are marked [\ldots]. Level in parentheses. Only Class~1 feedback reached students, in one-on-one meetings; in Class~2 the feedback and the questions in Table~\ref{tab:s-questions} were generated but never given.
+
+\begin{table}[p]
+\centering
+\caption{Excerpts of the feedback generated by the judge.}
+\label{tab:s-excerpts}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}r l l l l X@{}}
+\toprule
+\# & Class & Report & Student & Focus & Excerpt \\
+\midrule
+1 & 1 & RF & E14 (III) & Attribution & ``separate what was yours from what was the team's. The Android widget, for example, is [a teammate's], and it appears in your S4 list.'' \\
+2 & 1 & RA & E7 (II) & Contradiction & ``align what is actually integrated with [the authentication service], because your S1 says `USING MOCK' and the RA says `end to end'.'' \\
+3 & 2 & RF & E1 (II) & Under-reporting & ``the git history shows large deliveries in every sprint [\ldots]. [\ldots] the reports only say `Development of tasks'. Say which task and which decision you made.'' \\
+4 & 1 & RF & E6 (II) & Peers & ``in the 360, your teammates say that requested changes on your PRs take long. Reply to the review on the same day, even if only to agree on a deadline.'' \\
+5 & 1 & RA & E2 (II) & Writing & ``name what you did: `adjustments to a table' and `a backend-related task' should be `I created the additional profile information table' and `I implemented recurring transactions', with the problem you hit in each.'' \\
+6 & 2 & RA & E3 (III) & Artifacts & ``the RA had no figures, and this capped the grade at 5.8. Include the database, architecture and screens as figures from the start.'' \\
+7 & 2 & RA$\to$RF & E9 (II) & Progress & ``in the RA, database and architecture were text only. In the memorial you fixed this, and the grade went to 10.0.'' \\
+8 & 2 & RF & E5 (IV) & Lesson & ``the lesson `AI can be unpredictable' (S4) is only a diagnosis. Say what you would do differently because of it.'' \\
+9 & 1 & RA & E3 (III) & Strength & ``your S1 lesson is exemplary: you admitted that `My communication in this sprint could have been better' and turned it into a rule, `tasks outside the board must be recorded and communicated to the team from the start'.'' \\
+10 & 2 & RF & E13 (I) & Strength & ``in S3 you noticed that the generated migration would delete the old data and rewrote it by hand. That care is worth more than any feature.'' \\
+11 & 1 & RA & E8 (IV) & Role & ``As a level IV student, turn the lesson into a criterion: a Definition of Done with real persistence and an end-to-end test before moving the card.'' \\
+12 & 1 & RF & E4 (III) & Process & ``the lesson of simulating the merge before approving [\ldots] became a process rule for the team. [\ldots] It is worth agreeing with the other level III students on a split of the review queue, so that it does not depend on you.'' \\
+13 & 1 & RF & E15 (II) & Writing & ``\,`No problems were identified' is almost never true in a sprint. Tell what blocked you or took the most work, even if it was small.'' \\
+14 & 2 & RA & E4 (IV) & Writing & ``write in the first person singular and fill in the architecture and screens (the RA had `xxx').'' \\
+15 & 2 & RF & E14 (II) & Writing & ``\,`None' and `None significant' hide your work. Describe a blocker, how you got past it and what you learned.'' \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Questions the judge generated for one-on-one meetings and the stated effect of the answer. Student is given as class, code (level).}
+\label{tab:s-questions}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Student & Question & Effect of the answer \\
+\midrule
+1, E6 (II) & ``The self-assessment is 10 and the peer average is 7.9, the largest gap in the class.'' What did [a teammate] fix in their PRs, and why? & ``If the report is confirmed, ownership and delivery rate may go down.'' \\
+1, E14 (III) & Did they work on the Android widget ``in some way that does not show in git, such as pairing''? & ``If so, the delivery rate goes back to 3.'' \\
+1, E13 (IV) & ``What did they do in management in S3 and S4 (cards created, talks with the client)?'' & Ownership and delivery rate. \\
+2, E8 (II) & Is the report of 4 November (radar and bell ``done'') from S3 or S4? & ``QUANT 10 $\to$ 9 if it is from S3, and the delivery rate may go down.'' \\
+2, E4, E15 (IV) & ``Did they lead the management they describe?'' (several 360 reports of little presence; no task board) & ``Ownership and delivery rate of both. Currently at the default.'' \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Reproducing the Analysis}
+\label{sec:s-repro}
+
+The record contains the data (\texttt{data/}), the scripts (\texttt{scripts/}) and their outputs (\texttt{results/}). With Python~3.13 and the packages in \texttt{requirements.txt} (numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, matplotlib 3.11.2):
+
+{\small
+\begin{verbatim}
+pip install -r requirements.txt
+python scripts/calibration.py data/grades.csv results/calibration_results.csv
+python scripts/calibration_checks.py data/grades.csv > results/calibration_checks.txt
+python scripts/divergences.py data/grades.csv > results/divergences.txt
+python scripts/scatter.py data/grades.csv results/g1_scatter.pdf
+python scripts/check_rubric.py data
+\end{verbatim}
+}
+
+\noindent Proportions (share of students within 0.5 points, share of reports with large divergences) use Wilson 95\% CIs; means and correlations use the percentile bootstrap described in Section~\ref{sec:s-agreement}.
+
+\end{document}
